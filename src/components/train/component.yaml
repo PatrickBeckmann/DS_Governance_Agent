@@ -1,0 +1,9 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: train
+display_name: train
+type: command
+inputs: {}
+outputs: {}
+code: .
+command: python train.py
+environment: azureml:placeholder:1
