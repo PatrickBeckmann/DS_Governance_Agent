@@ -2,6 +2,7 @@
 
 Responsibilities:
   * validate ODPS, ODCS and OpenAPI documents with lightweight structural checks
+  * check that a document may be published (no silent overwrite of a version)
   * publish a validated document as the active version of a data product,
     moving the previously active version of the same artifact into archive/
   * rebuild catalog.md, which shows the status and version of every artifact
@@ -14,6 +15,7 @@ Layout produced under data_products/:
         OpenAPI/active/ OpenAPI/archive/
 
 Usage:
+    python src/logic/governance.py check <product> <file>...
     python src/logic/governance.py publish <product> <file>
     python src/logic/governance.py catalog
 """
@@ -100,6 +102,37 @@ def status_of(document: dict, artifact: str) -> str:
     return str(document.get("status", "unknown"))
 
 
+def target_name(document: dict, artifact: str, source: Path) -> tuple[str, str]:
+    """Return (stem, version) used to name the published file."""
+    # The stored name comes from the document, not from the source filename.
+    if artifact == "ODCS":
+        stem = str(document["name"])
+    elif artifact == "ODPS":
+        stem = "odps"
+    else:
+        stem = source.stem.split("-v")[0]
+    return stem, version_of(document, artifact)
+
+
+def check(product: str, source: Path) -> list[str]:
+    """Return the reasons a file cannot be published. An empty list means it can.
+
+    A document is rejected if it fails validation, or if it reuses an already
+    published version with different content (the version must be bumped).
+    """
+    document = load_document(source)
+    artifact = detect_artifact(document)
+    problems = validate(document, artifact)
+    if problems:
+        return problems
+    stem, version = target_name(document, artifact, source)
+    active_dir = DATA_PRODUCTS / product / ARTIFACT_DIRS[artifact] / "active"
+    target = active_dir / f"{stem}-v{version}.yaml"
+    if target.exists() and target.read_bytes() != source.read_bytes():
+        return [f"{target.name} is already published with different content; bump the version"]
+    return []
+
+
 def publish(product: str, source: Path) -> Path:
     """Validate ``source`` and make it the active version of ``product``.
 
@@ -111,16 +144,7 @@ def publish(product: str, source: Path) -> Path:
     problems = validate(document, artifact)
     if problems:
         raise ValueError(f"{source.name} failed validation: " + "; ".join(problems))
-
-    # The stored name comes from the document, not from the source filename.
-    if artifact == "ODCS":
-        stem = str(document["name"])
-    elif artifact == "ODPS":
-        stem = "odps"
-    else:
-        stem = source.stem.split("-v")[0]
-    version = version_of(document, artifact)
-
+    stem, version = target_name(document, artifact, source)
     base = DATA_PRODUCTS / product / ARTIFACT_DIRS[artifact]
     active_dir, archive_dir = base / "active", base / "archive"
     active_dir.mkdir(parents=True, exist_ok=True)
@@ -187,6 +211,19 @@ def main(argv: list[str]) -> int:
             print(f"Rejected: {error}", file=sys.stderr)
             return 2
         print(f"Published {target.relative_to(ROOT).as_posix()}")
+    elif len(argv) >= 4 and argv[1] == "check":
+        failures = {}
+        for file in argv[3:]:
+            reasons = check(argv[2], Path(file))
+            if reasons:
+                failures[file] = reasons
+            else:
+                print(f"OK   {file}")
+        for file, reasons in failures.items():
+            print(f"FAIL {file}")
+            for reason in reasons:
+                print(f"    - {reason}")
+        return 2 if failures else 0
     elif len(argv) == 2 and argv[1] == "catalog":
         print(f"Wrote {build_catalog().name}")
     else:
