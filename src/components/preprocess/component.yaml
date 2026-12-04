@@ -1,0 +1,9 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: preprocess
+display_name: preprocess
+type: command
+inputs: {}
+outputs: {}
+code: .
+command: python preprocess.py
+environment: azureml:placeholder:1
