@@ -1,0 +1,59 @@
+# Open Data Product Standard (ODPS) v0.9.0
+apiVersion: v0.9.0
+kind: DataProduct
+
+name: Customer Data Product
+id: d1df7cb3-6282-484b-b917-8af3f86cb09b
+version: 1.0.0
+status: active
+domain: customer
+tenant: DKV
+tags: ['customer', 'sample']
+
+authoritativeDefinitions:
+  - type: implementation
+    url: https://github.com/PatrickBeckmann/DS_DP_Template
+    description: Source repository of this data product
+
+description:
+  purpose: Enterprise view of a customer. Template data product for experimenting with Langdock and the Data Governance Agent.
+  limitations: Synthetic sample data only. Not for production or analytical decisions.
+  usage: Use the customers output port (ODCS contract) for tabular access and the customers-api output port (OpenAPI) for lookups.
+
+inputPorts:
+  - name: crm_customers_export
+    description: Simulated CRM customer export. Replaced by real source once available.
+    version: 1.0.0
+
+outputPorts:
+  - name: customers
+    description: Customer table, one row per customer.
+    type: tables
+    version: 1.0.0
+    contractId: 1123864c-b047-40a0-88ea-a97d5586bd42
+  - name: customers-api
+    description: Read-only REST API for customer lookups.
+    type: api
+    version: 1.0.0
+    customProperties:
+      - property: openApiSpec
+        value: contracts/openapi/customers-api.yaml
+
+managementPorts:
+  - name: customers-discoverability
+    content: discoverability
+    type: rest
+    description: Discoverability endpoint for the data product catalog (placeholder until the marketplace is live).
+    url: https://github.com/PatrickBeckmann/DS_Governance_Agent
+
+support:
+  - channel: issues
+    tool: ticket
+    scope: issues
+    url: https://github.com/PatrickBeckmann/DS_DP_Template/issues
+    description: Raise questions and change requests as GitHub issues.
+
+team:
+  - username: PatrickBeckmann
+    role: owner
+    name: Patrick Beckmann
