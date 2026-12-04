@@ -1,0 +1,24 @@
+# Local development artifacts
+local/logs/
+local/debug_runs/
+local/sample_data/*
+!local/sample_data/.gitkeep
+
+# Large data and outputs should never be committed
+*.csv
+*.parquet
+*.pkl
+*.h5
+*.joblib
+*.onnx
+*.pt
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Python / notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
