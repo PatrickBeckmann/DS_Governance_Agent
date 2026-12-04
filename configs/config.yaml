@@ -1,0 +1,15 @@
+# Configurable parameters. No credentials or secrets here.
+project:
+  name: ds-governance-agent
+  environment: dev
+
+data:
+  input_path: ${DATA_INPUT_PATH}   # set via environment variable
+  target_column: target
+
+training:
+  test_size: 0.2
+  random_state: 42
+
+pipeline:
+  compute: ${AML_COMPUTE_NAME}     # set via environment variable
