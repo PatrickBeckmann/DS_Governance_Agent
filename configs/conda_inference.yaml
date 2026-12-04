@@ -1,0 +1,11 @@
+name: ds-governance-agent-inference
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pandas
+  - scikit-learn
+  - pip:
+      - azure-ai-ml
+      - azure-identity
