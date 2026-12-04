@@ -1,0 +1,103 @@
+openapi: 3.0.3
+info:
+  title: Customer Data Product API
+  version: 1.0.0
+  description: Read-only lookups over the customers output port. Sample data only.
+servers:
+  - url: http://localhost:8000
+    description: Local development server (not provided by this repository yet)
+paths:
+  /customers:
+    get:
+      summary: List customers
+      operationId: listCustomers
+      parameters:
+        - name: segment
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [consumer, small_business, enterprise]
+        - name: is_active
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 50
+      responses:
+        "200":
+          description: A page of customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+  /customers/{customer_id}:
+    get:
+      summary: Get one customer
+      operationId: getCustomer
+      parameters:
+        - name: customer_id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^CUST-[0-9]{6}$"
+      responses:
+        "200":
+          description: The customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "404":
+          description: No customer with this ID
+components:
+  schemas:
+    Customer:
+      type: object
+      required: [customer_id, first_name, last_name, email, country_code, segment, created_at, is_active]
+      properties:
+        customer_id:
+          type: string
+          example: CUST-000001
+        first_name:
+          type: string
+          example: Anna
+        last_name:
+          type: string
+          example: Schmidt
+        email:
+          type: string
+          format: email
+          example: anna.schmidt1@example.com
+        country_code:
+          type: string
+          minLength: 2
+          maxLength: 2
+          example: DE
+        city:
+          type: string
+          nullable: true
+          example: Berlin
+        segment:
+          type: string
+          enum: [consumer, small_business, enterprise]
+        created_at:
+          type: string
+          format: date-time
+        is_active:
+          type: boolean
+        lifetime_value_eur:
+          type: number
+          format: double
+          nullable: true
+          example: 160.47
