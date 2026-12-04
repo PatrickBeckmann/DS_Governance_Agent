@@ -1,0 +1,9 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: feature_engineering
+display_name: feature_engineering
+type: command
+inputs: {}
+outputs: {}
+code: .
+command: python feature_engineering.py
+environment: azureml:placeholder:1
